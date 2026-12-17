@@ -329,7 +329,7 @@ mod tests {
         config.paths.data_dir = base.join("data");
         config.save(base).unwrap();
         let (mut config, _) = edit(base, config, Action::Create("Quality".into())).unwrap();
-        config.launch.vsync = true;
+        config.launch.vsync = false;
         let path = settings::path(&config.paths.data_dir);
         settings::atomic_write(
             &path,
@@ -338,7 +338,7 @@ mod tests {
         .unwrap();
 
         let (config, values) = edit(base, config, Action::Select("Default".into())).unwrap();
-        assert!(!config.launch.vsync);
+        assert!(config.launch.vsync);
         assert!(values.is_empty());
         let contents = fs::read_to_string(&path).unwrap();
         assert!(contents.contains("custom = preserved"));
@@ -349,7 +349,7 @@ mod tests {
             Action::Select("Quality".into()),
         )
         .unwrap();
-        assert!(config.launch.vsync);
+        assert!(!config.launch.vsync);
         assert_eq!(values["frame_warp"], "on");
         assert_eq!(values["upscaler"], "dlss");
         let (config, _) = edit(base, config, Action::Rename("High quality".into())).unwrap();
@@ -366,19 +366,19 @@ mod tests {
         let base = root.path();
         let mut config = Config::default();
         config.paths.data_dir = base.join("data");
-        config.launch.vsync = true;
+        config.launch.vsync = false;
         settings::atomic_write(
             &settings::path(&config.paths.data_dir),
             b"[picture]\nframe_rate = 60\n",
         )
         .unwrap();
         let (config, values) = edit(base, config, Action::Create("Copy".into())).unwrap();
-        assert!(config.launch.vsync);
+        assert!(!config.launch.vsync);
         assert_eq!(values["frame_rate"], "60");
         let (config, values) = edit(base, config, Action::Select("Default".into())).unwrap();
         assert_eq!(config.launch, crate::config::LaunchOptions::default());
         assert!(values.is_empty());
-        assert!(config.profiles["Copy"].launch.vsync);
+        assert!(!config.profiles["Copy"].launch.vsync);
         assert!(!config.profiles.contains_key("Default"));
     }
 
@@ -408,7 +408,7 @@ mod tests {
         let mut config = Config::default();
         config.paths.data_dir = base.join("data");
         let (mut config, _) = edit(base, config, Action::Create("Quality".into())).unwrap();
-        config.launch.vsync = true;
+        config.launch.vsync = false;
         settings::atomic_write(
             &settings::path(&config.paths.data_dir),
             b"[picture]\nframe_rate = 60\n",
@@ -419,13 +419,13 @@ mod tests {
         let exported: serde_json::Value =
             serde_json::from_slice(&fs::read(&destination).unwrap()).unwrap();
         assert_eq!(exported["name"], "Quality");
-        assert_eq!(exported["launch"]["vsync"], true);
+        assert_eq!(exported["launch"]["vsync"], false);
         assert_eq!(exported["settings"]["frame_rate"], "60");
         assert!(exported.get("paths").is_none());
 
         let (loaded, values) = edit(base, config, Action::Import(destination)).unwrap();
         assert_eq!(loaded.active_profile, "Quality (2)");
-        assert!(loaded.launch.vsync);
+        assert!(!loaded.launch.vsync);
         assert_eq!(values["frame_rate"], "60");
         assert!(loaded.profiles.contains_key("Quality"));
         assert_eq!(Config::load(base).unwrap(), loaded);
@@ -497,10 +497,10 @@ mod tests {
         shared["launch"]["disableNativeMods"] = false.into();
         shared["launch"]["autoMinimize"] = true.into();
         shared["launch"]["gpuCrashDiagnostics"] = false.into();
-        shared["launch"]["vsync"] = true.into();
+        shared["launch"]["vsync"] = false.into();
         fs::write(&path, shared.to_string()).unwrap();
         let (mut config, _) = edit(base, config, Action::Import(path)).unwrap();
-        assert!(config.launch.vsync);
+        assert!(!config.launch.vsync);
         assert_eq!(config.launch.mfg_unlocker, local);
         assert!(config.launch.ultimate_edition && config.launch.vice_city_pack);
         assert_eq!(config.launch.game_language, "fr-FR");
@@ -514,7 +514,7 @@ mod tests {
         );
         config.profiles.get_mut("Mine").unwrap().launch.mfg_unlocker = "stale.dll".into();
         let (config, _) = edit(base, config, Action::Select("Mine".into())).unwrap();
-        assert!(!config.launch.vsync);
+        assert!(config.launch.vsync);
         assert_eq!(config.launch.mip_bias, Some(-0.5));
         assert_eq!(config.launch.mfg_unlocker, local);
         assert!(config.launch.ultimate_edition && config.launch.vice_city_pack);

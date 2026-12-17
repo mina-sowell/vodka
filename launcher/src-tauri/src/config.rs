@@ -179,7 +179,7 @@ impl Default for LaunchOptions {
             ultrawide: false,
             disable_native_mods: false,
             allow_tearing: true,
-            vsync: false,
+            vsync: true,
             async_compute: true,
             weather_fix: false,
             rain_fix: false,
@@ -677,12 +677,12 @@ mod tests {
         let data = dir.path().join("data");
         let path = settings::path(&data);
         settings::atomic_write(&path, b"[picture]\nupscaler = dlss\n").unwrap();
-        let legacy = serde_json::json!({ "paths": { "dataDir": data }, "launch": { "vsync": true } });
+        let legacy = serde_json::json!({ "paths": { "dataDir": data }, "launch": { "vsync": false } });
         fs::write(dir.path().join("launcher-config.json"), legacy.to_string()).unwrap();
 
         let loaded = Config::load(dir.path()).unwrap();
         assert_eq!(loaded.active_profile, "Profile 1");
-        assert!(loaded.launch.vsync);
+        assert!(!loaded.launch.vsync);
         assert!(!loaded.profiles.contains_key("Default"));
         assert_eq!(settings::load(&data).unwrap()["upscaler"], "dlss");
         assert_eq!(Config::load(dir.path()).unwrap(), loaded);
