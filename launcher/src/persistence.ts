@@ -198,6 +198,7 @@ async function refreshSettings(report = false): Promise<void> {
     const changed = !state.settingsLoaded || JSON.stringify(snapshot) !== JSON.stringify(state.values)
     state.settingsLoaded = true
     state.values = snapshot
+    views.settingsLoaded()
     if (changed) {
       if (state.tab === 'Play') views.updateQuickGraphics()
       else if (state.tab === 'Settings' && (state.search || state.changedOnly || state.settingsTab !== 'folders')) views.refreshSettingsViewPreservingFocus()

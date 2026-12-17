@@ -3,6 +3,7 @@ import type { DiagnosticLogLine, DiagnosticStatus } from './api/diagnostics'
 import { listenForProcessStatus } from './api/launcherShell'
 import { fovSetting, hdrSliderFields, percentageKeys, titleSwitchOff } from './controls'
 import { setNotice } from './feedback'
+import { applyHardwareDefaultPreset } from './graphics-presets'
 import { setLanguage, t } from './i18n'
 import { type ModChange } from './mods'
 import { firstRunProcessChanged, runFirstRunAction } from './pages/first-run'
@@ -574,6 +575,7 @@ async function detectHardware(): Promise<void> {
     state.hardware = await invoke<Hardware>('hardware_info')
   } finally {
     state.hardwarePending = false
+    applyHardwareDefaultPreset()
     if (state.tab === 'Play') {
       updateFactsBar()
       updateQuickGraphics()

@@ -1670,6 +1670,6 @@ export default {
   "You can change settings while shaders are prepared.": "Во время подготовки шейдеров можно менять настройки.",
   "You're up to date": "У вас последняя версия",
   "Your settings, saves and shader cache are kept.": "Настройки, сохранения и кэш шейдеров останутся на месте.",
-  "{0} {1} + {0} FG 2×": "{0} «{1}» + генерация кадров {0} 2×",
+  "{0} {1} + {2} FG 2×": "{0} «{1}» + генерация кадров {2} 2×",
   "{0} · {1} video memory": "{0} · видеопамять: {1}"
 } satisfies Record<string, string>

@@ -1615,6 +1615,6 @@ export default {
   "You can change settings while shaders are prepared.": "准备着色器时也可以更改设置。",
   "You're up to date": "已是最新版本",
   "Your settings, saves and shader cache are kept.": "设置、存档和着色器缓存都会保留。",
-  "{0} {1} + {0} FG 2×": "{0} {1}模式 + {0} 2× 帧生成",
+  "{0} {1} + {2} FG 2×": "{0} {1}模式 + {2} 2× 帧生成",
   "{0} · {1} video memory": "{0} · {1} 显存"
 } satisfies Record<string, string>

@@ -1349,7 +1349,7 @@ export default {
   "You can change settings while shaders are prepared.": "シェーダーの準備中も設定を変更できます。",
   "You're up to date": "最新の状態です",
   "Your settings, saves and shader cache are kept.": "設定、セーブデータ、シェーダーキャッシュは保持されます。",
-  "{0} {1} + {0} FG 2×": "{0} {1} + {0} FG 2×",
+  "{0} {1} + {2} FG 2×": "{0} {1} + {2} FG 2×",
   "{0} · {1} video memory": "{0} · ビデオメモリ {1}",
   "30-Second Hang Watchdog (0x80000003): First-time shader/pipeline compile took over 30s. Simply click Play again — compiled shaders are already saved!": "30 秒ハング監視 (0x80000003): 初回のシェーダー / パイプラインのコンパイルに 30 秒以上かかりました。もう一度「プレイ」をクリックするだけで大丈夫です。コンパイル済みのシェーダーはすでに保存されています。",
   "30-Second Hang Watchdog (0xC0000005): A game frame or shader/pipeline compile stalled for over 30s. Click Play again — compiled shaders are already saved. If it happens mid-game, close heavy background apps and check crashes.log.": "30 秒ハング監視 (0xC0000005): ゲームのフレームまたはシェーダー / パイプラインのコンパイルが 30 秒以上止まりました。もう一度「プレイ」をクリックしてください。コンパイル済みのシェーダーはすでに保存されています。プレイ中に発生する場合は、バックグラウンドの重いアプリを閉じて crashes.log を確認してください。",

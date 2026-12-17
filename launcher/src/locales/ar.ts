@@ -1420,6 +1420,6 @@ export default {
   "You can change settings while shaders are prepared.": "يمكنك تعديل الإعدادات أثناء تجهيز المظللات.",
   "You're up to date": "لديك أحدث إصدار",
   "Your settings, saves and shader cache are kept.": "سيُحتفظ بإعداداتك وملفات الحفظ وذاكرة التخزين المؤقت للمظللات.",
-  "{0} {1} + {0} FG 2×": "{0} {1} + توليد الإطارات بتقنية {0} 2×",
+  "{0} {1} + {2} FG 2×": "{0} {1} + توليد الإطارات بتقنية {2} 2×",
   "{0} · {1} video memory": "{0} · ذاكرة الفيديو: {1}"
 } satisfies Record<string, string>

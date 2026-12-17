@@ -17,6 +17,8 @@ type Views = {
   drawSettingsTabContent(): void
   syncSettingsCounts(): void
   refreshSettingsViewPreservingFocus(): void
+  // Lets a first launch pick hardware defaults once settings.ini is read.
+  settingsLoaded(): void
 }
 
 let views: Views

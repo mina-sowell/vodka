@@ -7,13 +7,13 @@ import { ShaderStats } from '../src/shaderStats.ts'
 import { launcherScript, statements } from './launcher-source.mjs'
 
 // Exercise the actual page logic, mocking only the host, storage and queues.
-const names = ['getFieldDimState', 'runAction', 'upscalingPresetLabel', 'applyGraphicsPreset', 'applyBestPreset', 'applyPreset', 'presetOverrides', 'upscalingPreset', 'graphicsPresets',
+const names = ['getFieldDimState', 'runAction', 'upscalingPresetLabel', 'applyGraphicsPreset', 'applyBestPreset', 'applyPreset', 'presetOverrides', 'upscalingPreset', 'graphicsPresets', 'dlssFrameGeneration', 'reflexLabel', 'applyHardwareDefaultPreset',
   'showFirstRun', 'requiredSetupFailure', 'firstRunReady', 'firstRunPlayHint', 'firstRunSubtitle',
   'matchesPreset', 'graphicsSnapshot', 'settingValue', 'formatChoiceLabel', 'beginPreparation', 'finishPreparation',
   'setPlayWhenDone', 'playWhenDone', 'preparationInputs', 'preparationPaths', 'shadersReady', 'isPlaying',
   'playHeading', 'statusText', 'updateTopbarLiveChip', 'updateActionbar', 'updateShaderDrawer', 'runtimeNote', 'dlssFgStackState',
   'requestPlayAfterFocus', 'renderFactsBarInner']
-const variables = ['TITLE_CASE', 'profiles', 'snapshotKey', 'snapshot', 'activeInputs', 'preparedInputs', 'launchAfter', 'focusAfterStart']
+const variables = ['TITLE_CASE', 'profiles', 'snapshotKey', 'snapshot', 'hardwareDefaultChecked', 'activeInputs', 'preparedInputs', 'launchAfter', 'focusAfterStart']
 const parts = statements.filter(node =>
   (ts.isFunctionDeclaration(node) && names.includes(node.name?.text)) ||
   (ts.isVariableStatement(node) && variables.includes(node.declarationList.declarations[0].name.getText())))
@@ -44,7 +44,7 @@ test('presets use one batch, preserve resolution and cap, and describe actual GP
   for (const nvidia of [true, false]) {
     const s = fixture(nvidia)
     for (const [id, mode, draw, density] of [
-      ['performance', 'performance', '80%', '65%'], ['balanced', 'quality', '100%', '100%'],
+      ['performance', 'performance', '80%', '65%'], ['medium', 'balanced', '90%', '85%'], ['balanced', 'quality', '100%', '100%'],
       ['quality', 'native', '125%', '100%'],
     ]) {
       s.applyGraphicsPreset(id)
@@ -71,6 +71,61 @@ test('presets use one batch, preserve resolution and cap, and describe actual GP
       if (!nvidia) assert.doesNotMatch(selected.description, /Reflex|DLAA|MFG/)
     }
   }
+})
+
+test('RTX 20 and 30 presets pair DLSS upscaling with FSR frame generation and no MFG-Unlocker', () => {
+  for (const arch of ['turing', 'ampere']) {
+    const s = fixture()
+    s.hardware = { arch, vendorId: 0x10de }
+    s.applyGraphicsPreset('medium')
+    const [config, batch] = s.writes.splice(0)
+    assert.equal(config, 'config')
+    assert.deepEqual(batch, {
+      upscaler: 'dlss', upscaler_mode: 'balanced', frame_generator: 'fsr', frame_generation: '2x', reflex: 'on',
+      texture_detail: '1 level down', draw_scale: '90%', crowd_density: '85%', traffic_density: '85%',
+      motion_blur: 'default', depth_of_field: 'default',
+    })
+    assert.equal(s.config.launch.useMfgUnlocker, undefined)
+    const selected = s.graphicsPresets().find(s.matchesPreset)
+    assert.equal(selected.id, 'medium')
+    assert.match(selected.description, /DLSS Balanced \+ FSR FG 2×/)
+    assert.doesNotMatch(selected.description, /MFG/)
+    assert.doesNotMatch(s.upscalingPresetLabel(true), /MFG|DLSS FG/)
+    s.applyBestPreset()
+    assert.equal(s.writes.at(-1).frame_generator, 'fsr')
+  }
+})
+
+test('a first launch on an 8 GB card starts from Medium unless graphics are already chosen', () => {
+  const gib = 2 ** 30
+  function first(vramBytes, values = {}, firstRun = true) {
+    const s = fixture()
+    Object.assign(s, {
+      hardware: { arch: 'turing', vendorId: 0x10de, vramBytes }, settingsLoaded: true, values: { ...values },
+      boot: { firstRun, defaultLaunch: { console: 'series-s', useMfgUnlocker: true } },
+    })
+    s.config.paths.dataDir = 'data'
+    s.applyHardwareDefaultPreset()
+    return s
+  }
+  const s = first(8 * gib)
+  assert.equal(s.graphicsPresets().find(s.matchesPreset).id, 'medium')
+  assert.equal(s.values.upscaler_mode, 'balanced')
+  s.writes.splice(0)
+  s.applyHardwareDefaultPreset()
+  assert.deepEqual(s.writes, [], 'applies once per session')
+  assert.equal(first(7.8 * gib).values.texture_detail, '1 level down')
+  for (const skipped of [first(6 * gib), first(12 * gib), first(8 * gib, { draw_scale: '100%' }), first(8 * gib, {}, false)]) {
+    assert.deepEqual(skipped.writes, [])
+  }
+  const early = fixture()
+  Object.assign(early, { hardwarePending: true, boot: { firstRun: true, defaultLaunch: { console: 'series-s' } } })
+  early.applyHardwareDefaultPreset()
+  early.hardwarePending = false
+  Object.assign(early, { hardware: { vramBytes: 8 * gib }, settingsLoaded: true })
+  early.config.paths.dataDir = 'data'
+  early.applyHardwareDefaultPreset()
+  assert.equal(early.graphicsPresets().find(early.matchesPreset).id, 'medium', 'waits for hardware and settings')
 })
 
 test('individual changes clear the preset and the Settings shortcut remains limited to upscaling', () => {

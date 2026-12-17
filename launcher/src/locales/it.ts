@@ -1420,6 +1420,6 @@ export default {
   "You can change settings while shaders are prepared.": "Puoi modificare le impostazioni durante la preparazione degli shader.",
   "You're up to date": "Hai già l’ultima versione",
   "Your settings, saves and shader cache are kept.": "Le impostazioni, i salvataggi e la cache degli shader verranno mantenuti.",
-  "{0} {1} + {0} FG 2×": "{0} {1} + {0} FG (2×)",
+  "{0} {1} + {2} FG 2×": "{0} {1} + {2} FG (2×)",
   "{0} · {1} video memory": "{0} · {1} di memoria video"
 } satisfies Record<string, string>
